@@ -1,0 +1,19 @@
+FROM golang:1.16
+
+WORKDIR /myproject
+
+COPY code/example-backend .
+
+ENV PORT=8080
+ENV REQUEST_ORIGIN=http://localhost:5001
+
+RUN go build && \
+    go clean -cache -modcache && \
+    rm -rf cache && \
+    useradd -m appuser
+
+USER appuser
+
+EXPOSE 8080
+
+CMD ["./server"]
