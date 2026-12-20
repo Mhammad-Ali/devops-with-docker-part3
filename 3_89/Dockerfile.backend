@@ -1,0 +1,14 @@
+# Stage 1: compile a static binary
+FROM golang:1.16-alpine AS build
+WORKDIR /myproject
+COPY code/example-backend .
+RUN CGO_ENABLED=0 go build -o server
+
+# Stage 2: an empty image with just the binary
+FROM scratch
+COPY --from=build /myproject/server /server
+ENV PORT=8080
+ENV REQUEST_ORIGIN=http://localhost:5001
+USER 1000:1000
+EXPOSE 8080
+CMD ["/server"]
