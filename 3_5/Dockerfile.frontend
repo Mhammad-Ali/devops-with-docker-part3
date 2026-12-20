@@ -1,0 +1,24 @@
+FROM ubuntu:24.04
+
+WORKDIR /usr/src/app
+
+# Installs need root, so do them first
+RUN apt-get update && apt-get install -y curl
+RUN curl -sL https://deb.nodesource.com/setup_16.x | bash - && apt-get install -y nodejs
+RUN npm install -g serve
+
+COPY code/example-frontend/package*.json ./
+RUN npm install
+
+COPY code/example-frontend .
+
+ENV REACT_APP_BACKEND_URL=http://localhost:8080
+RUN npm run build
+
+# Create an unprivileged user and switch to it
+RUN useradd -m appuser
+USER appuser
+
+EXPOSE 5001
+
+CMD ["serve", "-s", "-l", "5001", "build"]

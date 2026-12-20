@@ -1,0 +1,17 @@
+FROM golang:1.16
+
+WORKDIR /usr/src/app
+
+COPY code/example-backend .
+RUN go build
+
+ENV PORT=8080
+ENV REQUEST_ORIGIN=http://localhost:5001
+
+# Create an unprivileged user and switch to it
+RUN useradd -m appuser
+USER appuser
+
+EXPOSE 8080
+
+CMD ["./server"]
